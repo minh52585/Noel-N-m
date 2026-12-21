@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="g">
+      <stop stop-color="#f7d98a"/>
+      <stop offset=".55" stop-color="#9b3041"/>
+      <stop offset="1" stop-color="#3d1220"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#g)"/>
+  <g fill="#fff8e9" opacity=".9">
+    <circle cx="79" cy="82" r="6"/><circle cx="322" cy="105" r="7"/>
+    <circle cx="286" cy="55" r="4"/><circle cx="108" cy="151" r="4"/>
+  </g>
+  <path d="M200 84c33 48 66 96 99 144H101c33-48 66-96 99-144Z" fill="#1d4b40"/>
+  <path d="M200 137c24 35 48 70 72 105H128c24-35 48-70 72-105Z" fill="#286b58"/>
+  <circle cx="200" cy="248" r="35" fill="#dcb257"/>
+  <path d="M200 229c8 10 15 20 23 30h-46c8-10 15-20 23-30Z" fill="#8d2738"/>
+  <text x="200" y="367" text-anchor="middle" fill="#fff2d7" font-family="Georgia,serif" font-size="22">Christmas glow</text>
+</svg>

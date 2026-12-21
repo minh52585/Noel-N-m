@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#efe0c8"/>
+      <stop offset="1" stop-color="#c99166"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#g)"/>
+  <circle cx="95" cy="93" r="35" fill="#fff" opacity=".7"/>
+  <circle cx="317" cy="72" r="58" fill="#fff" opacity=".38"/>
+  <path d="M75 330c45-92 110-143 198-154 42 34 65 82 68 145Z" fill="#315d4e"/>
+  <path d="M123 325c27-67 63-108 109-123 35 30 52 69 53 120Z" fill="#1d483d"/>
+  <circle cx="201" cy="211" r="48" fill="#b93445"/>
+  <path d="M201 164l11 30 31 1-25 18 9 31-26-18-26 18 9-31-25-18 31-1Z" fill="#efd27d"/>
+  <text x="200" y="370" text-anchor="middle" fill="#5c332d" font-family="Georgia,serif" font-size="22">Together, always</text>
+</svg>

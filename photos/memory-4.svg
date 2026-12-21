@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="g" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#173d34"/>
+      <stop offset="1" stop-color="#6e2637"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#g)"/>
+  <path d="M89 321c24-127 76-197 155-209 52 57 72 126 60 208Z" fill="#f3e2c9" opacity=".93"/>
+  <circle cx="200" cy="140" r="54" fill="#d9b28c"/>
+  <path d="M145 128c9-52 99-73 112 2-36-21-73-21-112-2Z" fill="#5a342c"/>
+  <path d="M127 248c42-46 101-46 146 0l32 73H95Z" fill="#a53243"/>
+  <circle cx="180" cy="143" r="5" fill="#44302b"/>
+  <circle cx="220" cy="143" r="5" fill="#44302b"/>
+  <path d="M182 166c12 10 24 10 36 0" fill="none" stroke="#843b41" stroke-width="4" stroke-linecap="round"/>
+  <text x="200" y="370" text-anchor="middle" fill="#fff2d7" font-family="Georgia,serif" font-size="22">The sweetest smile</text>
+</svg>

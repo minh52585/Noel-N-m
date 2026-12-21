@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#c95862"/>
+      <stop offset="1" stop-color="#592130"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#g)"/>
+  <g fill="#f7d98a">
+    <circle cx="65" cy="76" r="5"/><circle cx="337" cy="77" r="5"/>
+    <circle cx="303" cy="142" r="4"/><circle cx="94" cy="155" r="4"/>
+  </g>
+  <path d="M200 77c22 23 45 46 67 69-20-5-40-10-60-15-20 5-40 10-60 15 22-23 44-46 53-69Z" fill="#f6e8d8"/>
+  <path d="M200 146c65 0 119 54 119 119s-54 119-119 119-119-54-119-119 54-119 119-119Z" fill="#173d34"/>
+  <path d="M200 192c19 0 34 15 34 34s-15 34-34 34-34-15-34-34 15-34 34-34Z" fill="#d9b357"/>
+  <path d="M200 192v-46M200 260v46M166 226h-46M234 226h46" stroke="#f7d98a" stroke-width="9" stroke-linecap="round"/>
+  <text x="200" y="370" text-anchor="middle" fill="#fff2d7" font-family="Georgia,serif" font-size="22">My favorite moment</text>
+</svg>

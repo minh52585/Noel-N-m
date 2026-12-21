@@ -1,0 +1,45 @@
+import { useState } from 'react'
+import { ChristmasCat } from './components/ChristmasCat'
+import { ChristmasLetter } from './components/ChristmasLetter'
+import { ChristmasTree } from './components/ChristmasTree'
+import { SnowEffect } from './components/SnowEffect'
+import { ThankYouPage } from './components/ThankYouPage'
+import './App.css'
+
+type Page = 'letter' | 'tree' | 'thanks'
+
+function App() {
+  const [page, setPage] = useState<Page>('letter')
+
+  const navigateTo = (nextPage: Page) => {
+    setPage(nextPage)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  return (
+    <div className="christmas-app">
+      <div className="ambient-glow" aria-hidden="true" />
+      <SnowEffect />
+      <main key={page} className="page-transition">
+        {page === 'letter' && (
+          <ChristmasLetter onNext={() => navigateTo('tree')} />
+        )}
+        {page === 'tree' && (
+          <ChristmasTree
+            onBack={() => navigateTo('letter')}
+            onNext={() => navigateTo('thanks')}
+          />
+        )}
+        {page === 'thanks' && (
+          <ThankYouPage
+            onBack={() => navigateTo('tree')}
+            onRestart={() => navigateTo('letter')}
+          />
+        )}
+      </main>
+      <ChristmasCat />
+    </div>
+  )
+}
+
+export default App

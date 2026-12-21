@@ -3,6 +3,8 @@ export type MemoryPhoto = {
   alt: string
 }
 
+const imageBase = `${import.meta.env.BASE_URL}images`
+
 export const siteConfig = {
   letter: {
     // Add your own lines here. Leave the array empty to show the gentle placeholder.
@@ -13,11 +15,11 @@ export const siteConfig = {
   memories: {
     heading: 'Cây thông kỷ niệm',
     photos: [
-      { src: '/images/bo-hoa-dac-biet.webp', alt: 'Bó hoa đặc biệt' },
-      { src: '/images/bo-hoa.webp', alt: 'Bó hoa' },
-      { src: '/images/cong-vien.webp', alt: 'Công viên' },
-      { src: '/images/dang-iu.webp', alt: 'Đáng iu' },
-      { src: '/images/ho-guom.webp', alt: 'Hồ Gươm' },
+      { src: `${imageBase}/bo-hoa-dac-biet.webp`, alt: 'Bó hoa đặc biệt' },
+      { src: `${imageBase}/bo-hoa.webp`, alt: 'Bó hoa' },
+      { src: `${imageBase}/cong-vien.webp`, alt: 'Công viên' },
+      { src: `${imageBase}/dang-iu.webp`, alt: 'Đáng iu' },
+      { src: `${imageBase}/ho-guom.webp`, alt: 'Hồ Gươm' },
     ] satisfies MemoryPhoto[],
   },
   thankYou: {

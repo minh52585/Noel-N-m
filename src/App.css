@@ -632,6 +632,7 @@ button {
   background: #f8eddd;
   box-shadow: 0 10px 18px rgba(35, 11, 15, .26);
   transform: rotate(var(--photo-rotation));
+  transform-origin: 50% calc(-1 * var(--string-length));
   transition: transform 220ms ease, box-shadow 220ms ease, filter 220ms ease;
   animation: photo-sway 4.2s ease-in-out infinite;
 }
@@ -674,22 +675,41 @@ button {
 
 .photo-string {
   position: absolute;
-  z-index: 0;
+  z-index: 1;
   left: 50%;
-  bottom: 100%;
+  top: calc(-1 * var(--string-length));
   width: 1px;
-  height: 34px;
-  background: linear-gradient(#dcc78c, #8d7352);
+  height: var(--string-length);
+  background:
+    repeating-linear-gradient(
+      45deg,
+      #c9a271 0 2px,
+      #8f6948 2px 4px
+    );
   pointer-events: none;
   transform: translateX(-50%);
   transform-origin: bottom;
 }
 
-.memory-photo--1 { --photo-rotation: -8deg; left: 20%; top: 172px; }
-.memory-photo--2 { --photo-rotation: 7deg; right: 20%; top: 187px; }
-.memory-photo--3 { --photo-rotation: -5deg; left: 11%; top: 302px; }
-.memory-photo--4 { --photo-rotation: 8deg; right: 11%; top: 320px; }
-.memory-photo--5 { --photo-rotation: 2deg; left: 50%; top: 438px; margin-left: -53px; }
+.photo-hook {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #d8b36d;
+  border-left-color: transparent;
+  border-radius: 50%;
+  background: rgba(73, 40, 30, .45);
+  transform: translateX(-50%) rotate(35deg);
+  box-shadow: 0 0 5px rgba(247, 217, 138, .45);
+}
+
+.memory-photo--1 { --photo-rotation: -8deg; --string-length: 58px; left: 20%; top: 172px; }
+.memory-photo--2 { --photo-rotation: 7deg; --string-length: 58px; right: 20%; top: 187px; }
+.memory-photo--3 { --photo-rotation: -5deg; --string-length: 70px; left: 11%; top: 302px; }
+.memory-photo--4 { --photo-rotation: 8deg; --string-length: 66px; right: 11%; top: 320px; }
+.memory-photo--5 { --photo-rotation: 2deg; --string-length: 72px; left: 50%; top: 438px; margin-left: -53px; }
 
 /* Lightbox */
 .lightbox {
@@ -971,7 +991,7 @@ button {
 
 @keyframes photo-sway {
   0%, 100% { transform: rotate(var(--photo-rotation)); }
-  50% { transform: rotate(calc(var(--photo-rotation) + 2deg)) translateY(-2px); }
+  50% { transform: rotate(calc(var(--photo-rotation) + 2deg)); }
 }
 
 @keyframes snow-fall {

@@ -14,7 +14,9 @@ export function MemoryPhoto({ photo, index, onOpen }: MemoryPhotoProps) {
       onClick={() => onOpen(photo)}
       aria-label={`Xem ảnh kỷ niệm ${index + 1}`}
     >
-      <span className="photo-string" aria-hidden="true" />
+      <span className="photo-string" aria-hidden="true">
+        <span className="photo-hook" />
+      </span>
       <span className="photo-tape" aria-hidden="true" />
       <img src={photo.src} alt={photo.alt} />
       <span className="photo-caption">Memory {index + 1}</span>

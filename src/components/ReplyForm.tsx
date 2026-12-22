@@ -33,22 +33,23 @@ export function ReplyForm({ onSent }: ReplyFormProps) {
     setError('')
     setIsSubmitting(true)
 
-    const formData = new FormData()
-    formData.append('sender_name', name.trim() || 'Không tên')
-    formData.append('message', trimmedMessage)
-    formData.append('timestamp', new Date().toLocaleString('vi-VN'))
-    formData.append('sent_at', new Date().toISOString())
-    formData.append('website_title', formspreeConfig.websiteTitle)
-    formData.append(
-      '_subject',
-      'Bạn vừa nhận được một lời hồi đáp Giáng Sinh ❤️',
-    )
+    const payload = {
+      name: name.trim() || 'Không tên',
+      message: trimmedMessage,
+      timestamp: new Date().toLocaleString('vi-VN'),
+      sent_at: new Date().toISOString(),
+      website_title: formspreeConfig.websiteTitle,
+      _subject: 'Bạn vừa nhận được một lời hồi đáp Giáng Sinh ❤️',
+    }
 
     try {
       const response = await fetch(formspreeConfig.endpoint, {
         method: 'POST',
-        headers: { Accept: 'application/json' },
-        body: formData,
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
       })
 
       if (!response.ok) {
@@ -72,7 +73,7 @@ export function ReplyForm({ onSent }: ReplyFormProps) {
       <label htmlFor="reply-name">Tên hoặc biệt danh</label>
       <input
         id="reply-name"
-        name="sender_name"
+        name="name"
         type="text"
         value={name}
         onChange={(event) => setName(event.target.value)}

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ChristmasCat } from './components/ChristmasCat'
 import { ChristmasLetter } from './components/ChristmasLetter'
 import { ChristmasTree } from './components/ChristmasTree'
+import { MusicPlayer } from './components/MusicPlayer'
 import { ReplyMessage } from './components/ReplyMessage'
 import { SnowEffect } from './components/SnowEffect'
 import { ThankYouPage } from './components/ThankYouPage'
@@ -45,6 +46,7 @@ function App() {
         )}
       </main>
       <ChristmasCat />
+      <MusicPlayer />
     </div>
   )
 }

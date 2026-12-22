@@ -10,7 +10,7 @@ export const siteConfig = {
     // Add your own lines here. Leave the array empty to show the gentle placeholder.
     content: [] as string[],
     placeholder:
-      'Giáng sinh tới rồi nè! Đây là giáng sinh đầu tiên của tớ và cậu. Cảm ơn cậu vì đã xuất hiện trong cuộc đời mình, và xin lỗi vì những vụng về đã qua. Ở trang tiếp theo là tất cả những gì tớ muốn nói cùng một món quà nhỏ dành cho cậu.',
+      'Giáng sinh tới rồi nè! Đây là giáng sinh đầu tiên của tớ và cậu. Cảm ơn cậu vì đã xuất hiện trong cuộc đời mình, và xin lỗi vì đã có những lần tớ chưa đủ tinh tế với cậu, mong cậu bỏ qua cho những lúc tớ chưa biết cách yêu thương cậu cho đúng. Ở trang tiếp theo là tất cả những gì tớ muốn nói cùng một món quà nhỏ dành cho cậu.',
   },
   memories: {
     heading: 'Cây thông kỷ niệm',

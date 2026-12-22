@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { ChristmasCat } from './components/ChristmasCat'
 import { ChristmasLetter } from './components/ChristmasLetter'
 import { ChristmasTree } from './components/ChristmasTree'
+import { ReplyMessage } from './components/ReplyMessage'
 import { SnowEffect } from './components/SnowEffect'
 import { ThankYouPage } from './components/ThankYouPage'
 import './App.css'
 
-type Page = 'letter' | 'tree' | 'thanks'
+type Page = 'letter' | 'tree' | 'reply' | 'thanks'
 
 function App() {
   const [page, setPage] = useState<Page>('letter')
@@ -27,12 +28,18 @@ function App() {
         {page === 'tree' && (
           <ChristmasTree
             onBack={() => navigateTo('letter')}
+            onNext={() => navigateTo('reply')}
+          />
+        )}
+        {page === 'reply' && (
+          <ReplyMessage
+            onBack={() => navigateTo('tree')}
             onNext={() => navigateTo('thanks')}
           />
         )}
         {page === 'thanks' && (
           <ThankYouPage
-            onBack={() => navigateTo('tree')}
+            onBack={() => navigateTo('reply')}
             onRestart={() => navigateTo('letter')}
           />
         )}

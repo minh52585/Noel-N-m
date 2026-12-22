@@ -30,3 +30,15 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+## Formspree reply form
+
+The reply form uses Formspree so the GitHub Pages website can send messages without a backend.
+
+1. Create a free form at <https://formspree.io/forms>.
+2. Set the form's notification email to `minhpnph52585@gmail.com`.
+3. Copy the endpoint shown by Formspree, such as `https://formspree.io/f/abcdwxyz`.
+4. Replace `YOUR_FORM_ID` in `src/config/formspreeConfig.ts` with your endpoint.
+5. Run `npm run build`, then deploy the `dist` folder or run `npm run deploy`.
+
+The form sends the sender name, message, timestamp, website title and email subject to Formspree. No Gmail password or private API key is stored in the frontend.

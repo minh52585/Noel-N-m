@@ -36,7 +36,7 @@ export function ThankYouPage({ onBack, onRestart }: ThankYouPageProps) {
       <p className="merry-christmas">Merry Christmas <span aria-hidden="true">❤️</span></p>
       <div className="page-actions">
         <button className="secondary-button" type="button" onClick={onBack}>
-          ← Cây thông
+          ← Góc hồi đáp
         </button>
         <button className="primary-button" type="button" onClick={onRestart}>
           Quay lại từ đầu <span aria-hidden="true">↺</span>

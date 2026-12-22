@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { siteConfig } from '../config/siteConfig'
 
 type ChristmasLetterProps = {
@@ -6,21 +6,84 @@ type ChristmasLetterProps = {
 }
 
 export function ChristmasLetter({ onNext }: ChristmasLetterProps) {
-  const [isOpen, setIsOpen] = useState(false)
+  type LetterPhase = 'closed' | 'opening' | 'writing' | 'complete'
+
+  const [phase, setPhase] = useState<LetterPhase>('closed')
+  const [revealedChars, setRevealedChars] = useState(0)
   const { content, placeholder } = siteConfig.letter
+  const sourceText = content.length > 0 ? content.join('\n\n') : placeholder
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  useEffect(() => {
+    if (phase !== 'opening') return
+
+    const timer = window.setTimeout(() => setPhase('writing'), 1150)
+    return () => window.clearTimeout(timer)
+  }, [phase])
+
+  useEffect(() => {
+    if (phase !== 'writing') return
+
+    const nextCharacter = sourceText[revealedChars]
+    const delay =
+      nextCharacter === '.' || nextCharacter === '!' || nextCharacter === '?'
+        ? 330
+        : nextCharacter === '\n'
+          ? 220
+          : nextCharacter === ' '
+            ? 28
+            : 52
+
+    const timer = window.setTimeout(() => {
+      setRevealedChars((current) => current + 1)
+      if (revealedChars + 1 >= sourceText.length) {
+        setPhase('complete')
+      }
+    }, delay)
+
+    return () => window.clearTimeout(timer)
+  }, [phase, revealedChars, sourceText])
+
+  const openLetter = () => {
+    if (phase !== 'closed') return
+    if (prefersReducedMotion) {
+      setRevealedChars(sourceText.length)
+      setPhase('complete')
+      return
+    }
+    setPhase('opening')
+  }
+
+  const skipWriting = () => {
+    setRevealedChars(sourceText.length)
+    setPhase('complete')
+  }
+
+  const isOpen = phase !== 'closed'
+  const isWriting = phase === 'writing' || phase === 'complete'
+  const visibleText = sourceText.slice(0, revealedChars)
 
   return (
     <section className="page page--letter" aria-labelledby="letter-title">
-      {/* <div className="page-kicker">A little Christmas note</div> */}
       <h1 id="letter-title">Đôi lời đầu tiên</h1>
+      <p className="letter-intro">
+        Một lá thư nhỏ dành riêng cho em<span aria-hidden="true">...</span>
+      </p>
 
-      <div className={`envelope-wrap ${isOpen ? 'is-open' : ''}`}>
+      <div
+        className={`envelope-wrap ${isOpen ? 'is-open' : ''} ${
+          isWriting ? 'is-writing' : ''
+        } ${phase === 'complete' ? 'is-complete' : ''}`}
+      >
         <button
           className="envelope"
           type="button"
           aria-expanded={isOpen}
           aria-label={isOpen ? 'Phong thư đã mở' : 'Mở phong thư Giáng Sinh'}
-          onClick={() => setIsOpen(true)}
+          onClick={openLetter}
+          disabled={isOpen}
         >
           <span className="envelope-shadow" />
           <span className="envelope-back" />
@@ -31,33 +94,43 @@ export function ChristmasLetter({ onNext }: ChristmasLetterProps) {
           </span>
         </button>
 
-        <div className="letter-paper" aria-hidden={!isOpen}>
+        <div className="letter-paper">
           <span className="letter-star">✦</span>
           <p className="letter-date">Christmas</p>
           <h2>Dear Nấm,</h2>
-          <div className="letter-copy">
-            {content.length > 0 ? (
-              content.map((line) => <p key={line}>{line}</p>)
-            ) : (
-              <p className="letter-placeholder">{placeholder}</p>
+          <div className="letter-copy" aria-hidden="true">
+            {visibleText.split('').map((character, index) => (
+              <span className="handwritten-char" key={index}>
+                {character}
+              </span>
+            ))}
+            {phase === 'writing' && (
+              <span className="pen-cursor" aria-hidden="true" />
             )}
           </div>
-          <p className="letter-signature">With all my heart</p>
-          <button
-            className="primary-button"
-            type="button"
-            onClick={onNext}
-            tabIndex={isOpen ? 0 : -1}
-          >
-            Tiếp theo <span aria-hidden="true">→</span>
-          </button>
+          <p className="sr-only">{sourceText}</p>
+          {phase === 'complete' && (
+            <div className="letter-ending">
+              <p className="letter-signature">
+                With all my heart <span aria-hidden="true">♡</span>
+              </p>
+              <button className="primary-button" type="button" onClick={onNext}>
+                Mở món quà Giáng Sinh <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      {!isOpen && (
+      {phase === 'closed' && (
         <p className="click-hint">
-          <span aria-hidden="true">✦</span> Nhấn vào phong thư để mở
+          <span aria-hidden="true">✦</span> Chạm để mở thư ♡
         </p>
+      )}
+      {(phase === 'opening' || phase === 'writing') && (
+        <button className="skip-writing" type="button" onClick={skipWriting}>
+          Bỏ qua hiệu ứng
+        </button>
       )}
     </section>
   )

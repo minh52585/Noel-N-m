@@ -3,23 +3,21 @@ export type MemoryPhoto = {
   alt: string
 }
 
-const imageBase = `${import.meta.env.BASE_URL}images`
-
 export const siteConfig = {
   letter: {
     // Add your own lines here. Leave the array empty to show the gentle placeholder.
     content: [] as string[],
     placeholder:
-      'Giáng sinh tới rồi nè! Đây là giáng sinh đầu tiên của tớ và cậu. Cảm ơn cậu vì đã xuất hiện trong cuộc đời mình, và xin lỗi vì những vụng về đã qua. Ở trang tiếp theo là tất cả những gì tớ muốn nói cùng một món quà nhỏ dành cho cậu.',
+      'Giáng sinh tới rồi nè! Đây là giáng sinh đầu tiên của tớ và cậu. Cảm ơn cậu vì đã xuất hiện trong cuộc đời mình, và xin lỗi vì đã có những lần tớ chưa đủ tinh tế với cậu, mong cậu bỏ qua cho những lúc tớ chưa biết cách yêu thương cậu cho đúng. Ở trang tiếp theo là tất cả những gì tớ muốn nói cùng một món quà nhỏ dành cho cậu',
   },
   memories: {
     heading: 'Cây thông kỷ niệm',
     photos: [
-      { src: `${imageBase}/bo-hoa-dac-biet.webp`, alt: 'Bó hoa đặc biệt' },
-      { src: `${imageBase}/bo-hoa.webp`, alt: 'Bó hoa' },
-      { src: `${imageBase}/cong-vien.webp`, alt: 'Công viên' },
-      { src: `${imageBase}/dang-iu.webp`, alt: 'Đáng iu' },
-      { src: `${imageBase}/ho-guom.webp`, alt: 'Hồ Gươm' },
+      { src: '/images/bo-hoa-dac-biet.webp', alt: 'Bó hoa đặc biệt' },
+      { src: '/images/bo-hoa.webp', alt: 'Bó hoa' },
+      { src: '/images/cong-vien.webp', alt: 'Công viên' },
+      { src: '/images/dang-iu.webp', alt: 'Đáng iu' },
+      { src: '/images/ho-guom.webp', alt: 'Hồ Gươm' },
     ] satisfies MemoryPhoto[],
   },
   thankYou: {

@@ -32,7 +32,7 @@ export const siteConfig = {
     // Add the final photo path here when ready.
     image: '',
     imageAlt: '',
-    // Add the final letter text here when ready.
-    letter: '',
+    letter:
+      'Nếu cậu đã đi tới cuối bức thư này, ngước lên hoặc bước ra ngõ 72/1 Nguyễn Trãi đi nhé. Tớ đang ở đây, mang theo chút ấm áp và chờ cậu.',
   },
 }

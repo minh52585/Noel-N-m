@@ -3,9 +3,10 @@ import { siteConfig } from '../config/siteConfig'
 
 type ChristmasLetterProps = {
   onNext: () => void
+  onStageChange?: (stage: 'opening' | 'letter') => void
 }
 
-export function ChristmasLetter({ onNext }: ChristmasLetterProps) {
+export function ChristmasLetter({ onNext, onStageChange }: ChristmasLetterProps) {
   type LetterPhase = 'closed' | 'opening' | 'writing' | 'complete'
 
   const [phase, setPhase] = useState<LetterPhase>('closed')
@@ -64,6 +65,10 @@ export function ChristmasLetter({ onNext }: ChristmasLetterProps) {
   const isOpen = phase !== 'closed'
   const isWriting = phase === 'writing' || phase === 'complete'
   const visibleText = sourceText.slice(0, revealedChars)
+
+  useEffect(() => {
+    onStageChange?.(phase === 'closed' ? 'opening' : 'letter')
+  }, [onStageChange, phase])
 
   return (
     <section className="page page--letter" aria-labelledby="letter-title">

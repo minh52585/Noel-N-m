@@ -33,7 +33,7 @@ export const siteConfig = {
     image: '',
     imageAlt: '',
     letter:
-      'Nếu cậu đã đi tới cuối bức thư này, ngước lên hoặc bước ra ngõ 72/1 Nguyễn Trãi đi nhé. Tớ đang ở đây, mang theo chút ấm áp và chờ cậu.',
+      'Nếu cậu đã đi tới cuối bức thư này, thì hãy ra ngoài chỗ trọ cậu ngõ 72/1 Nguyễn Trãi đi nhé. Tớ đang ở đây, mang theo chút ấm áp và chờ cậu.',
     signature: '',
   },
 }

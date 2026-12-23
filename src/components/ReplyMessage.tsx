@@ -9,6 +9,11 @@ type ReplyMessageProps = {
 export function ReplyMessage({ onBack, onNext }: ReplyMessageProps) {
   const [isSent, setIsSent] = useState(false)
 
+  const handleSent = () => {
+    setIsSent(true)
+    onNext()
+  }
+
   return (
     <section className="page page--reply" aria-labelledby="reply-title">
       <div className="page-kicker">A little Christmas reply</div>
@@ -35,7 +40,7 @@ export function ReplyMessage({ onBack, onNext }: ReplyMessageProps) {
             <p>Cảm ơn cậu vì đã dành thời gian viết lại cho mình.</p>
           </div>
         ) : (
-          <ReplyForm onSent={() => setIsSent(true)} />
+          <ReplyForm onSent={handleSent} />
         )}
       </div>
 
@@ -43,7 +48,12 @@ export function ReplyMessage({ onBack, onNext }: ReplyMessageProps) {
         <button className="secondary-button" type="button" onClick={onBack}>
           ← Cây thông
         </button>
-        <button className="primary-button" type="button" onClick={onNext}>
+        <button
+          className="primary-button"
+          type="button"
+          onClick={onNext}
+          disabled={!isSent}
+        >
           Tiếp theo <span aria-hidden="true">→</span>
         </button>
       </div>

@@ -1,15 +1,77 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { siteConfig, type MemoryPhoto } from '../config/siteConfig'
 import { ImageLightbox } from './ImageLightbox'
 
 export function SecretGift() {
-  const [isOpen, setIsOpen] = useState(false)
+  type GiftPhase = 'closed' | 'opening' | 'writing' | 'complete'
+
+  const [phase, setPhase] = useState<GiftPhase>('closed')
+  const [revealedChars, setRevealedChars] = useState(0)
   const [selectedPhoto, setSelectedPhoto] = useState<MemoryPhoto | null>(null)
-  const { image, imageAlt, letter } = siteConfig.finalGift
+  const { image, imageAlt, letter, signature } = siteConfig.finalGift
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
   const photo = image
     ? { src: image, alt: imageAlt || 'Ảnh món quà bí mật' }
     : null
+  const isOpen = phase !== 'closed'
+  const visibleText = letter.slice(0, revealedChars)
+
+  useEffect(() => {
+    if (phase !== 'opening') return
+
+    const timer = window.setTimeout(() => setPhase('writing'), 1050)
+    return () => window.clearTimeout(timer)
+  }, [phase])
+
+  useEffect(() => {
+    if (phase !== 'writing') return
+
+    const nextCharacter = letter[revealedChars]
+    const delay =
+      nextCharacter === '.' || nextCharacter === '!' || nextCharacter === '?'
+        ? 340
+        : nextCharacter === '\n'
+          ? 240
+          : nextCharacter === ' '
+            ? 28
+            : 48
+
+    const timer = window.setTimeout(() => {
+      setRevealedChars((current) => current + 1)
+      if (revealedChars + 1 >= letter.length) {
+        setPhase('complete')
+      }
+    }, delay)
+
+    return () => window.clearTimeout(timer)
+  }, [phase, revealedChars, letter])
+
+  const openGift = () => {
+    if (phase !== 'closed') return
+
+    if (prefersReducedMotion) {
+      setRevealedChars(letter.length)
+      setPhase('complete')
+      return
+    }
+
+    setPhase('opening')
+  }
+
+  const closeGift = () => {
+    setPhase('closed')
+    setRevealedChars(0)
+    setSelectedPhoto(null)
+  }
+
+  const skipWriting = () => {
+    setRevealedChars(letter.length)
+    setPhase('complete')
+  }
 
   return (
     <section className="secret-gift-section" aria-labelledby="secret-gift-title">
@@ -26,7 +88,7 @@ export function SecretGift() {
           type="button"
           aria-expanded={isOpen}
           aria-label={isOpen ? 'Món quà bí mật đã mở' : 'Mở món quà bí mật'}
-          onClick={() => setIsOpen(true)}
+          onClick={openGift}
           disabled={isOpen}
         >
           <span className="secret-gift-glow" aria-hidden="true" />
@@ -46,10 +108,14 @@ export function SecretGift() {
           </span>
         </button>
 
-        {isOpen && (
+        {isOpen && createPortal(
           <div className="secret-gift-reveal">
-            <div className="secret-gift-content">
-              {photo && (
+            <div
+              className={`secret-gift-content ${
+                photo ? 'has-photo' : ''
+              }`}
+            >
+              {phase === 'complete' && photo && (
                 <button
                   className="secret-gift-photo"
                   type="button"
@@ -61,33 +127,53 @@ export function SecretGift() {
                 </button>
               )}
 
-              {letter && (
-                <div className="secret-gift-letter">
-                  <span className="secret-gift-letter-star" aria-hidden="true">✦</span>
-                  <div className="secret-gift-letter-copy">
-                    {letter.split('').map((character, index) => (
+              <div className="secret-gift-letter">
+                <span className="secret-gift-letter-star" aria-hidden="true">✦</span>
+                <div className="secret-gift-letter-copy" aria-hidden="true">
+                  {visibleText.split('').map((character, index) => (
+                    <span key={index}>{character}</span>
+                  ))}
+                  {phase === 'writing' && (
+                    <span className="secret-gift-pen" aria-hidden="true" />
+                  )}
+                </div>
+                <p className="sr-only">{letter}</p>
+
+                {phase === 'complete' && signature && (
+                  <div className="secret-gift-signature">
+                    {signature.split('').map((character, index) => (
                       <span
                         key={`${character}-${index}`}
-                        style={{
-                          animationDelay: `${Math.min(index * 18, 1200)}ms`,
-                        }}
+                        style={{ animationDelay: `${index * 65}ms` }}
                       >
                         {character}
                       </span>
                     ))}
+                    <span aria-hidden="true"> ♡</span>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
+
+            {(phase === 'opening' || phase === 'writing') && (
+              <button
+                className="secret-gift-skip"
+                type="button"
+                onClick={skipWriting}
+              >
+                Bỏ qua hiệu ứng
+              </button>
+            )}
 
             <button
               className="secondary-button secret-gift-close"
               type="button"
-              onClick={() => setIsOpen(false)}
+              onClick={closeGift}
             >
               Đóng món quà
             </button>
-          </div>
+          </div>,
+          document.body,
         )}
       </div>
 

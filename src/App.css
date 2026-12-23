@@ -1387,8 +1387,18 @@ button {
 .secret-gift-hearts span:nth-child(3) { --heart-x: 8px; --heart-y: -190px; animation-delay: 520ms; }
 
 .secret-gift-reveal {
-  width: 100%;
-  margin-top: 18px;
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  width: 100vw;
+  height: 100vh;
+  padding: 28px clamp(18px, 5vw, 64px);
+  overflow-y: auto;
+  background: rgba(40, 9, 16, .82);
+  backdrop-filter: blur(10px);
   opacity: 0;
   animation: secret-gift-reveal 850ms ease-out 520ms forwards;
 }
@@ -1402,6 +1412,11 @@ button {
   margin: 0 auto;
 }
 
+.secret-gift-content:not(.has-photo) {
+  grid-template-columns: minmax(0, 560px);
+  justify-content: center;
+}
+
 .secret-gift-photo {
   width: min(320px, 100%);
   margin: 0 auto;
@@ -1413,6 +1428,11 @@ button {
   box-shadow: 0 18px 38px rgba(31, 7, 12, .32);
   transform: rotate(-2deg);
   transition: transform 220ms ease, box-shadow 220ms ease;
+  animation: secret-photo-reveal 650ms ease-out 220ms both;
+}
+
+.secret-gift-section .lightbox {
+  z-index: 120;
 }
 
 .secret-gift-photo:hover {
@@ -1447,7 +1467,7 @@ button {
   box-shadow: 0 18px 38px rgba(31, 7, 12, .32);
   text-align: left;
   transform-origin: top;
-  animation: secret-letter-open 750ms ease-out both;
+  animation: secret-letter-flight 1.05s cubic-bezier(.18,.82,.24,1) both;
 }
 
 .secret-gift-letter::before {
@@ -1475,6 +1495,42 @@ button {
 .secret-gift-letter-copy span {
   opacity: 0;
   animation: secret-letter-char 180ms ease-out forwards;
+}
+
+.secret-gift-pen {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -.16em;
+  border-radius: 99px;
+  background: #632c33;
+  animation: secret-gift-pen 720ms ease-in-out infinite;
+}
+
+.secret-gift-signature {
+  margin-top: 18px;
+  color: #7d3d47;
+  font-family: 'Dancing Script', 'Segoe Script', 'Brush Script MT', cursive;
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  text-align: right;
+}
+
+.secret-gift-signature span {
+  opacity: 0;
+  animation: secret-letter-char 220ms ease-out forwards;
+}
+
+.secret-gift-skip {
+  margin: 18px 0 0;
+  padding: 6px 12px;
+  border: 0;
+  color: rgba(255, 239, 210, .78);
+  background: transparent;
+  cursor: pointer;
+  font-size: .76rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .secret-gift-close {
@@ -1507,13 +1563,32 @@ button {
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes secret-letter-open {
-  from { opacity: 0; transform: rotateX(16deg) scale(.94); }
-  to { opacity: 1; transform: rotateX(0) scale(1); }
+@keyframes secret-photo-reveal {
+  from { opacity: 0; transform: rotate(-2deg) scale(.92); }
+  to { opacity: 1; transform: rotate(-2deg) scale(1); }
+}
+
+@keyframes secret-letter-flight {
+  from {
+    opacity: 0;
+    transform: translateY(38vh) scale(.68) rotateX(12deg);
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotateX(0);
+  }
 }
 
 @keyframes secret-letter-char {
   to { opacity: 1; }
+}
+
+@keyframes secret-gift-pen {
+  0%, 100% { opacity: .25; transform: rotate(3deg) scaleY(.9); }
+  50% { opacity: .82; transform: rotate(-2deg) scaleY(1); }
 }
 
 /* Snow and cat */
@@ -1995,6 +2070,15 @@ button {
   .secret-gift-letter {
     width: 100%;
     min-height: 0;
+  }
+
+  .secret-gift-reveal {
+    align-content: start;
+    padding: 24px 16px 36px;
+  }
+
+  .secret-gift-letter {
+    max-height: none;
   }
 }
 

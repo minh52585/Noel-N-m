@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ReplyForm } from './ReplyForm'
 
 type ReplyMessageProps = {
@@ -11,15 +11,24 @@ export function ReplyMessage({ onBack, onNext }: ReplyMessageProps) {
 
   const handleSent = () => {
     setIsSent(true)
-    onNext()
   }
+
+  useEffect(() => {
+    if (!isSent) return
+
+    const timer = window.setTimeout(onNext, 1200)
+    return () => window.clearTimeout(timer)
+  }, [isSent, onNext])
 
   return (
     <section className="page page--reply" aria-labelledby="reply-title">
       <div className="page-kicker">A little Christmas reply</div>
       <h1 id="reply-title">A Little Message For Me?</h1>
       <p className="reply-intro">
-        Sau khi đọc hết những điều mình muốn nói, cậu có điều gì muốn nhắn gửi lại không?
+        Anh đã viết cho em rất nhiều điều. Giờ đến lượt anh được nghe em nhé...
+      </p>
+      <p className="reply-subintro">
+        Đừng ngại viết nhé, anh muốn biết những điều em đang nghĩ.
       </p>
 
       <div className={`reply-card ${isSent ? 'is-sent' : ''}`}>
@@ -29,6 +38,9 @@ export function ReplyMessage({ onBack, onNext }: ReplyMessageProps) {
         <span className="reply-decoration reply-decoration--heart" aria-hidden="true">
           ♥
         </span>
+        <span className="reply-floating-hearts" aria-hidden="true">
+          <span>♡</span><span>♥</span><span>♡</span>
+        </span>
 
         {isSent ? (
           <div className="reply-success" role="status">
@@ -36,8 +48,8 @@ export function ReplyMessage({ onBack, onNext }: ReplyMessageProps) {
               <span className="sent-envelope-flap" />
               <span className="sent-envelope-heart">♥</span>
             </span>
-            <h2>Mình đã nhận được lời nhắn của cậu rồi! ❤️</h2>
-            <p>Cảm ơn cậu vì đã dành thời gian viết lại cho mình.</p>
+            <h2>Cảm ơn cậu vì đã hồi âm ❤️</h2>
+            <p>Lời nhắn của cậu đã được gửi đến mình rồi.</p>
           </div>
         ) : (
           <ReplyForm onSent={handleSent} />

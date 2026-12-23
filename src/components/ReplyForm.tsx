@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { formspreeConfig } from '../config/formspreeConfig'
 
 type ReplyFormProps = {
@@ -10,9 +10,12 @@ export function ReplyForm({ onSent }: ReplyFormProps) {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const isSubmittingRef = useRef(false)
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (isSubmittingRef.current) return
+
     const trimmedMessage = message.trim()
 
     if (!trimmedMessage) {
@@ -31,6 +34,7 @@ export function ReplyForm({ onSent }: ReplyFormProps) {
     }
 
     setError('')
+    isSubmittingRef.current = true
     setIsSubmitting(true)
 
     const payload = {
@@ -64,12 +68,17 @@ export function ReplyForm({ onSent }: ReplyFormProps) {
         'Lời nhắn chưa gửi được. Cậu thử lại giúp mình nhé — nội dung vẫn còn đây.',
       )
     } finally {
+      isSubmittingRef.current = false
       setIsSubmitting(false)
     }
   }
 
   return (
-    <form className="reply-form" onSubmit={handleSubmit} noValidate>
+    <form
+      className={`reply-form ${message ? 'has-message' : ''}`}
+      onSubmit={handleSubmit}
+      noValidate
+    >
       <label htmlFor="reply-name">Tên hoặc biệt danh</label>
       <input
         id="reply-name"
@@ -90,7 +99,7 @@ export function ReplyForm({ onSent }: ReplyFormProps) {
           setMessage(event.target.value)
           if (error) setError('')
         }}
-        placeholder="Viết vài dòng cho mình nhé..."
+        placeholder="Viết những điều cậu muốn nói với tớ nhé..."
         rows={6}
         required
         aria-invalid={Boolean(error)}
@@ -107,6 +116,7 @@ export function ReplyForm({ onSent }: ReplyFormProps) {
         className="primary-button reply-submit"
         type="submit"
         disabled={isSubmitting}
+        aria-busy={isSubmitting}
       >
         {isSubmitting ? 'Đang gửi lời nhắn...' : 'Gửi lời hồi đáp ❤️'}
       </button>

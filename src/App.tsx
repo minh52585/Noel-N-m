@@ -1,9 +1,10 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChristmasBoy, type BoyEvent } from './components/ChristmasBoy'
 import { ChristmasLetter } from './components/ChristmasLetter'
 import { ChristmasTree } from './components/ChristmasTree'
 import { MusicPlayer } from './components/MusicPlayer'
 import { ReplyMessage } from './components/ReplyMessage'
+import { Snowman } from './components/Snowman'
 import { SnowEffect } from './components/SnowEffect'
 import { ThankYouPage } from './components/ThankYouPage'
 import './App.css'
@@ -16,9 +17,21 @@ function App() {
   const [outgoingSnapshot, setOutgoingSnapshot] = useState<string | null>(null)
   const [isTransitioning, setIsTransitioning] = useState(false)
   const [boyEvent, setBoyEvent]               = useState<BoyEvent | null>(null)
+  // Snowman: appears 25 s after first load, stays for the whole session
+  const [snowmanPhase, setSnowmanPhase]       = useState<'hidden' | 'building' | 'built'>('hidden')
 
   const turnInProgressRef = useRef(false)
   const mainRef           = useRef<HTMLElement | null>(null)
+
+  // trigger snowman once after 25 s
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      setSnowmanPhase('building')
+      // after the 4 s build sequence finishes, switch to static
+      window.setTimeout(() => setSnowmanPhase('built'), 4200)
+    }, 25000)
+    return () => window.clearTimeout(t)
+  }, [])
 
   // ── fire a boy event (auto-clears so the same event can fire again) ────────
   const fireBoyEvent = useCallback((ev: BoyEvent) => {
@@ -134,6 +147,9 @@ function App() {
       )}
 
       <ChristmasBoy page={boyPage} event={boyEvent} />
+      {snowmanPhase !== 'hidden' && (
+        <Snowman isBuilding={snowmanPhase === 'building'} />
+      )}
       <MusicPlayer />
     </div>
   )

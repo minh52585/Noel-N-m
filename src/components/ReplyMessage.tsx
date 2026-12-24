@@ -59,17 +59,9 @@ export function ReplyMessage({ onBack, onNext, onTyping, onSentOk, onSentError }
         )}
       </div>
 
-      <div className="page-actions">
+      <div className="page-actions page-actions--centered">
         <button className="secondary-button" type="button" onClick={onBack}>
           ← Cây thông
-        </button>
-        <button
-          className="primary-button"
-          type="button"
-          onClick={onNext}
-          disabled={!isSent}
-        >
-          Tiếp theo <span aria-hidden="true">→</span>
         </button>
       </div>
     </section>

@@ -555,8 +555,8 @@ button {
   visibility: visible;
   transform: none;
   transition:
-    opacity 440ms ease 80ms,
-    transform 760ms cubic-bezier(.18,.82,.25,1),
+    opacity 220ms ease,
+    transform 600ms cubic-bezier(.18,.82,.25,1),
     visibility 0ms;
 }
 

@@ -20,9 +20,9 @@ export function ChristmasLetter({ onNext, onStageChange, onLetterOpen }: Christm
 
   useEffect(() => {
     if (phase !== 'opening') return
-
-    const timer = window.setTimeout(() => setPhase('writing'), 1150)
-    return () => window.clearTimeout(timer)
+    // Switch to writing immediately so card-paper appears as the cover flips.
+    // The CSS cover-flip animation is 900ms; paper fades in concurrently.
+    setPhase('writing')
   }, [phase])
 
   useEffect(() => {

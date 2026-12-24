@@ -2187,6 +2187,28 @@ button {
   animation: boy-wave-active 0.7s ease-in-out infinite alternate;
 }
 
+/* -- Pose: jump -- full bounce with both arms raised -- */
+.boy-pose--jump .christmas-boy svg {
+  animation: boy-jump 0.38s ease-out 5;
+}
+.boy-pose--jump .boy-arm-group--left {
+  animation: boy-arm-raise-left 0.76s ease-in-out 5;
+}
+.boy-pose--jump .boy-arm-group--right {
+  animation: boy-arm-raise-right 0.76s ease-in-out 5;
+}
+
+/* -- Floating emojis (hearts, stars) -- */
+.boy-float-emoji {
+  position: absolute;
+  bottom: 100%;
+  font-size: 1.1rem;
+  line-height: 1;
+  pointer-events: none;
+  animation: boy-emoji-float 1.3s ease-out forwards;
+  z-index: 32;
+}
+
 .christmas-boy {
   position: relative;
   width: 100%;
@@ -2859,6 +2881,18 @@ button {
   30%, 70% { transform: rotate(18deg) translateY(8px); }
 }
 
+
+@keyframes boy-jump {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  40%       { transform: translateY(-16px) scale(.96, 1.06); }
+  60%       { transform: translateY(-10px) scale(.97, 1.04); }
+}
+
+@keyframes boy-emoji-float {
+  0%   { opacity: 1;  transform: translateY(0)     scale(1); }
+  60%  { opacity: .9; transform: translateY(-28px)  scale(1.2); }
+  100% { opacity: 0;  transform: translateY(-52px)  scale(.8); }
+}
 @keyframes record-spin {
   to { transform: rotate(360deg); }
 }

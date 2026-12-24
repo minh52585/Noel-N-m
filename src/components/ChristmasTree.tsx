@@ -6,10 +6,22 @@ import { MemoryPhoto as MemoryPhotoCard } from './MemoryPhoto'
 type ChristmasTreeProps = {
   onNext: () => void
   onBack: () => void
+  onPhotoOpen?: () => void
+  onPhotoClose?: () => void
 }
 
-export function ChristmasTree({ onNext, onBack }: ChristmasTreeProps) {
+export function ChristmasTree({ onNext, onBack, onPhotoOpen, onPhotoClose }: ChristmasTreeProps) {
   const [selectedPhoto, setSelectedPhoto] = useState<MemoryPhoto | null>(null)
+
+  const handlePhotoOpen = (photo: MemoryPhoto) => {
+    setSelectedPhoto(photo)
+    onPhotoOpen?.()
+  }
+
+  const handlePhotoClose = () => {
+    setSelectedPhoto(null)
+    onPhotoClose?.()
+  }
 
   return (
     <section className="page page--tree" aria-labelledby="tree-title">
@@ -52,7 +64,7 @@ export function ChristmasTree({ onNext, onBack }: ChristmasTreeProps) {
               key={photo.src}
               photo={photo}
               index={index}
-              onOpen={setSelectedPhoto}
+              onOpen={handlePhotoOpen}
             />
           ))}
         </div>
@@ -67,7 +79,7 @@ export function ChristmasTree({ onNext, onBack }: ChristmasTreeProps) {
         </button>
       </div>
 
-      <ImageLightbox photo={selectedPhoto} onClose={() => setSelectedPhoto(null)} />
+      <ImageLightbox photo={selectedPhoto} onClose={handlePhotoClose} />
     </section>
   )
 }

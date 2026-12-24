@@ -4,9 +4,11 @@ import { SecretGift } from './SecretGift'
 type ThankYouPageProps = {
   onBack: () => void
   onRestart: () => void
+  onGiftOpen?: () => void
+  onGiftRevealed?: () => void
 }
 
-export function ThankYouPage({ onBack, onRestart }: ThankYouPageProps) {
+export function ThankYouPage({ onBack, onRestart, onGiftOpen, onGiftRevealed }: ThankYouPageProps) {
   const { content, placeholder } = siteConfig.thankYou
 
   return (
@@ -35,7 +37,7 @@ export function ThankYouPage({ onBack, onRestart }: ThankYouPageProps) {
       </div>
 
       <p className="merry-christmas">Merry Christmas <span aria-hidden="true">❤️</span></p>
-      <SecretGift />
+      <SecretGift onGiftOpen={onGiftOpen} onGiftRevealed={onGiftRevealed} />
       <div className="page-actions">
         <button className="secondary-button" type="button" onClick={onBack}>
           ← Góc hồi đáp

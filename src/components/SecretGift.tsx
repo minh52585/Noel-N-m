@@ -3,7 +3,10 @@ import { createPortal } from 'react-dom'
 import { siteConfig, type MemoryPhoto } from '../config/siteConfig'
 import { ImageLightbox } from './ImageLightbox'
 
-export function SecretGift() {
+export function SecretGift({ onGiftOpen, onGiftRevealed }: {
+  onGiftOpen?: () => void
+  onGiftRevealed?: () => void
+}) {
   type GiftPhase = 'closed' | 'opening' | 'writing' | 'complete'
 
   const [phase, setPhase] = useState<GiftPhase>('closed')
@@ -44,6 +47,7 @@ export function SecretGift() {
       setRevealedChars((current) => current + 1)
       if (revealedChars + 1 >= letter.length) {
         setPhase('complete')
+        onGiftRevealed?.()
       }
     }, delay)
 
@@ -52,7 +56,7 @@ export function SecretGift() {
 
   const openGift = () => {
     if (phase !== 'closed') return
-
+    onGiftOpen?.()
     if (prefersReducedMotion) {
       setRevealedChars(letter.length)
       setPhase('complete')

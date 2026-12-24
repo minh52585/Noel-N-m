@@ -1836,7 +1836,9 @@ button {
   will-change: transform;
 }
 
-/* Christmas boy companion */
+/* ═══════════════════════════════════════════════════════════════════════════
+   Christmas boy companion — full pose + animation system
+═══════════════════════════════════════════════════════════════════════════ */
 .boy-companion {
   position: fixed;
   z-index: 30;
@@ -1844,28 +1846,89 @@ button {
   bottom: var(--boy-bottom, clamp(-5px, 1vh, 10px));
   width: clamp(102px, 13vw, 150px);
   pointer-events: none;
-  transition: left 700ms cubic-bezier(.22,.72,.18,1), bottom 700ms cubic-bezier(.22,.72,.18,1);
+  transition:
+    left   700ms cubic-bezier(.22,.72,.18,1),
+    bottom 700ms cubic-bezier(.22,.72,.18,1);
 }
 
+/* ── Enter animation: slide in from outside left edge ── */
+.boy-companion.is-entering {
+  animation: boy-enter 680ms cubic-bezier(.22,.72,.18,1) both;
+}
+
+/* ── Per-page positions ── */
 .boy-companion--opening,
 .boy-companion--letter {
-  --boy-left: clamp(12px, 3vw, 38px);
+  --boy-left:   clamp(12px, 3vw, 38px);
   --boy-bottom: clamp(-5px, 1vh, 10px);
 }
 
 .boy-companion--tree {
-  --boy-left: calc(100vw - clamp(150px, 17vw, 220px));
+  --boy-left:   calc(100vw - clamp(150px, 17vw, 220px));
   --boy-bottom: 23vh;
 }
 
 .boy-companion--reply {
-  --boy-left: calc(100vw - clamp(155px, 18vw, 230px));
+  --boy-left:   calc(100vw - clamp(155px, 18vw, 230px));
   --boy-bottom: 24vh;
 }
 
 .boy-companion--gift {
-  --boy-left: calc(50vw - clamp(51px, 6.5vw, 75px));
+  --boy-left:   calc(50vw - clamp(51px, 6.5vw, 75px));
   --boy-bottom: 2vh;
+}
+
+/* ── Pose: idle (default) — gentle breathing bob ── */
+.boy-pose--idle .christmas-boy svg {
+  animation: boy-idle-bob 3.4s ease-in-out infinite;
+}
+
+/* ── Pose: wave — left arm group swings wide ── */
+.boy-pose--wave .boy-arm-group--left {
+  animation: boy-wave-active 0.6s ease-in-out infinite alternate;
+}
+
+/* ── Pose: point — right arm lifts and holds ── */
+.boy-pose--point .boy-arm-group--right {
+  animation: boy-point-active 2.2s ease-in-out infinite;
+}
+.boy-pose--point .boy-head {
+  animation: boy-head-look-right 2.2s ease-in-out infinite;
+}
+
+/* ── Pose: happy — whole body bounce ── */
+.boy-pose--happy .christmas-boy svg {
+  animation: boy-happy-bounce 0.44s ease-in-out 4;
+}
+.boy-pose--happy .boy-arm-group--left {
+  animation: boy-arm-raise-left 1.8s ease-in-out 2;
+}
+.boy-pose--happy .boy-arm-group--right {
+  animation: boy-arm-raise-right 1.8s ease-in-out 2;
+}
+
+/* ── Pose: shy — head tilts down & away ── */
+.boy-pose--shy .boy-head {
+  animation: boy-shy-tilt 2s ease-in-out 1 forwards;
+}
+.boy-pose--shy .christmas-boy svg {
+  animation: boy-shy-shrink 2s ease-in-out 1 forwards;
+}
+
+/* ── Pose: waiting — slow lean side-to-side ── */
+.boy-pose--waiting .christmas-boy svg {
+  animation: boy-waiting-sway 2.6s ease-in-out infinite;
+}
+.boy-pose--waiting .boy-head {
+  animation: boy-head-tilt 5.2s ease-in-out infinite;
+}
+
+/* ── Pose: thankyou — bow ── */
+.boy-pose--thankyou .boy-head {
+  animation: boy-bow 1.4s ease-in-out 2 forwards;
+}
+.boy-pose--thankyou .boy-arm-group--left {
+  animation: boy-wave-active 0.7s ease-in-out infinite alternate;
 }
 
 .christmas-boy {
@@ -2027,12 +2090,12 @@ button {
   stroke-width: 2.5;
 }
 
-.boy-arm-group--wave {
+.boy-arm-group--left {
   transform-origin: 48px 116px;
   animation: boy-wave 2.7s ease-in-out infinite;
 }
 
-.boy-arm-group--point {
+.boy-arm-group--right {
   transform-origin: 129px 119px;
   animation: boy-point 3.6s ease-in-out infinite;
 }
@@ -2467,6 +2530,70 @@ button {
 
 @keyframes boy-dialogue-cursor {
   50% { opacity: .25; }
+}
+
+/* ── New pose keyframes ── */
+@keyframes boy-enter {
+  from { transform: translateX(-140px); opacity: 0; }
+  to   { transform: translateX(0);      opacity: 1; }
+}
+
+@keyframes boy-idle-bob {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-5px); }
+}
+
+@keyframes boy-wave-active {
+  from { transform: rotate(-5deg); }
+  to   { transform: rotate(-36deg); }
+}
+
+@keyframes boy-point-active {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  40%       { transform: rotate(-18deg) translateY(-6px); }
+  60%       { transform: rotate(-16deg) translateY(-5px); }
+}
+
+@keyframes boy-head-look-right {
+  0%, 100% { transform: rotate(0deg); }
+  40%       { transform: rotate(5deg); }
+}
+
+@keyframes boy-happy-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%       { transform: translateY(-12px) scale(1.04, .97); }
+}
+
+@keyframes boy-arm-raise-left {
+  0%, 100% { transform: rotate(0deg); }
+  25%       { transform: rotate(-40deg); }
+  75%       { transform: rotate(-40deg); }
+}
+
+@keyframes boy-arm-raise-right {
+  0%, 100% { transform: rotate(0deg); }
+  25%       { transform: rotate(30deg); }
+  75%       { transform: rotate(30deg); }
+}
+
+@keyframes boy-shy-tilt {
+  0%        { transform: rotate(0deg); }
+  40%, 100% { transform: rotate(-14deg); }
+}
+
+@keyframes boy-shy-shrink {
+  0%        { transform: scale(1); }
+  40%, 100% { transform: scale(.94) translateY(4px); }
+}
+
+@keyframes boy-waiting-sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50%       { transform: rotate(2deg); }
+}
+
+@keyframes boy-bow {
+  0%, 100% { transform: rotate(0deg); }
+  30%, 70% { transform: rotate(18deg) translateY(8px); }
 }
 
 @keyframes record-spin {

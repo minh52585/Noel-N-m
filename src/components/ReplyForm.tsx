@@ -3,14 +3,17 @@ import { formspreeConfig } from '../config/formspreeConfig'
 
 type ReplyFormProps = {
   onSent: () => void
+  onTyping?: () => void
+  onError?: () => void
 }
 
-export function ReplyForm({ onSent }: ReplyFormProps) {
-  const [name, setName] = useState('')
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
+export function ReplyForm({ onSent, onTyping, onError }: ReplyFormProps) {
+  const [name, setName]             = useState('')
+  const [message, setMessage]       = useState('')
+  const [error, setError]           = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const isSubmittingRef = useRef(false)
+  const hasTypedRef     = useRef(false)
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -67,6 +70,7 @@ export function ReplyForm({ onSent }: ReplyFormProps) {
       setError(
         'Lời nhắn chưa gửi được. Cậu thử lại giúp mình nhé — nội dung vẫn còn đây.',
       )
+      onError?.()
     } finally {
       isSubmittingRef.current = false
       setIsSubmitting(false)
@@ -98,6 +102,10 @@ export function ReplyForm({ onSent }: ReplyFormProps) {
         onChange={(event) => {
           setMessage(event.target.value)
           if (error) setError('')
+          if (!hasTypedRef.current && event.target.value.length > 0) {
+            hasTypedRef.current = true
+            onTyping?.()
+          }
         }}
         placeholder="Viết những điều cậu muốn nói với tớ nhé..."
         rows={6}

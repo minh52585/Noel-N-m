@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import { ChristmasBoy } from './components/ChristmasBoy'
+import { ChristmasBoy, type BoyEvent } from './components/ChristmasBoy'
 import { ChristmasLetter } from './components/ChristmasLetter'
 import { ChristmasTree } from './components/ChristmasTree'
 import { MusicPlayer } from './components/MusicPlayer'
@@ -11,13 +11,22 @@ import './App.css'
 type Page = 'letter' | 'tree' | 'reply' | 'thanks'
 
 function App() {
-  const [page, setPage] = useState<Page>('letter')
-  const [letterStage, setLetterStage] = useState<'opening' | 'letter'>('opening')
+  const [page, setPage]                       = useState<Page>('letter')
+  const [letterStage, setLetterStage]         = useState<'opening' | 'letter'>('opening')
   const [outgoingSnapshot, setOutgoingSnapshot] = useState<string | null>(null)
   const [isTransitioning, setIsTransitioning] = useState(false)
-  const turnInProgressRef = useRef(false)
-  const mainRef = useRef<HTMLElement | null>(null)
+  const [boyEvent, setBoyEvent]               = useState<BoyEvent | null>(null)
 
+  const turnInProgressRef = useRef(false)
+  const mainRef           = useRef<HTMLElement | null>(null)
+
+  // ── fire a boy event (auto-clears so the same event can fire again) ────────
+  const fireBoyEvent = useCallback((ev: BoyEvent) => {
+    setBoyEvent(null)                             // reset first so same event re-triggers
+    requestAnimationFrame(() => setBoyEvent(ev))  // then set in next frame
+  }, [])
+
+  // ── page navigation ────────────────────────────────────────────────────────
   const handleLetterStageChange = useCallback(
     (stage: 'opening' | 'letter') => setLetterStage(stage),
     [],
@@ -30,15 +39,14 @@ function App() {
     const currentPage = mainRef.current
     if (currentPage) {
       const clone = currentPage.cloneNode(true) as HTMLElement
-      clone.querySelectorAll('[id]').forEach((element) => {
-        element.removeAttribute('id')
-      })
+      clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'))
       setOutgoingSnapshot(clone.innerHTML)
     } else {
       setOutgoingSnapshot(null)
     }
 
     setIsTransitioning(true)
+    setBoyEvent(null)
     setPage(nextPage)
     if (nextPage === 'letter') setLetterStage('opening')
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -50,13 +58,25 @@ function App() {
     turnInProgressRef.current = false
   }, [])
 
-  const renderPage = (pageToRender: Page) => {
-    switch (pageToRender) {
+  // ── derive the boy's current page slot ────────────────────────────────────
+  const boyPage =
+    page === 'letter'
+      ? letterStage   // 'opening' | 'letter'
+      : page === 'tree'
+        ? 'tree'
+        : page === 'reply'
+          ? 'reply'
+          : 'gift'
+
+  // ── render pages ──────────────────────────────────────────────────────────
+  const renderPage = (p: Page) => {
+    switch (p) {
       case 'letter':
         return (
           <ChristmasLetter
             onNext={() => navigateTo('tree')}
             onStageChange={handleLetterStageChange}
+            onLetterOpen={() => fireBoyEvent('letter-open')}
           />
         )
       case 'tree':
@@ -64,6 +84,8 @@ function App() {
           <ChristmasTree
             onBack={() => navigateTo('letter')}
             onNext={() => navigateTo('reply')}
+            onPhotoOpen={() => fireBoyEvent('photo-open')}
+            onPhotoClose={() => fireBoyEvent('photo-close')}
           />
         )
       case 'reply':
@@ -71,6 +93,9 @@ function App() {
           <ReplyMessage
             onBack={() => navigateTo('tree')}
             onNext={() => navigateTo('thanks')}
+            onTyping={() => fireBoyEvent('form-typing')}
+            onSentOk={() => fireBoyEvent('form-sent')}
+            onSentError={() => fireBoyEvent('form-error')}
           />
         )
       case 'thanks':
@@ -78,6 +103,8 @@ function App() {
           <ThankYouPage
             onBack={() => navigateTo('reply')}
             onRestart={() => navigateTo('letter')}
+            onGiftOpen={() => fireBoyEvent('gift-open')}
+            onGiftRevealed={() => fireBoyEvent('gift-revealed')}
           />
         )
     }
@@ -87,18 +114,17 @@ function App() {
     <div className="christmas-app">
       <div className="ambient-glow" aria-hidden="true" />
       <SnowEffect />
+
       <main key={page} ref={mainRef} className="page-transition">
         {renderPage(page)}
       </main>
+
       {isTransitioning && outgoingSnapshot && (
         <div
           className="page-outgoing"
           aria-hidden="true"
-          onAnimationEnd={(event) => {
-            if (
-              event.target === event.currentTarget &&
-              event.animationName === 'page-fade-out'
-            ) {
+          onAnimationEnd={(e) => {
+            if (e.target === e.currentTarget && e.animationName === 'page-fade-out') {
               completeTransition()
             }
           }}
@@ -106,17 +132,8 @@ function App() {
           <div dangerouslySetInnerHTML={{ __html: outgoingSnapshot }} />
         </div>
       )}
-      <ChristmasBoy
-        page={
-          page === 'letter'
-            ? letterStage
-            : page === 'tree'
-              ? 'tree'
-              : page === 'reply'
-                ? 'reply'
-                : 'gift'
-        }
-      />
+
+      <ChristmasBoy page={boyPage} event={boyEvent} />
       <MusicPlayer />
     </div>
   )

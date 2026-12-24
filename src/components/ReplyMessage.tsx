@@ -4,18 +4,21 @@ import { ReplyForm } from './ReplyForm'
 type ReplyMessageProps = {
   onBack: () => void
   onNext: () => void
+  onTyping?: () => void
+  onSentOk?: () => void
+  onSentError?: () => void
 }
 
-export function ReplyMessage({ onBack, onNext }: ReplyMessageProps) {
+export function ReplyMessage({ onBack, onNext, onTyping, onSentOk, onSentError }: ReplyMessageProps) {
   const [isSent, setIsSent] = useState(false)
 
   const handleSent = () => {
     setIsSent(true)
+    onSentOk?.()
   }
 
   useEffect(() => {
     if (!isSent) return
-
     const timer = window.setTimeout(onNext, 1200)
     return () => window.clearTimeout(timer)
   }, [isSent, onNext])
@@ -32,12 +35,8 @@ export function ReplyMessage({ onBack, onNext }: ReplyMessageProps) {
       </p>
 
       <div className={`reply-card ${isSent ? 'is-sent' : ''}`}>
-        <span className="reply-decoration reply-decoration--star" aria-hidden="true">
-          ✦
-        </span>
-        <span className="reply-decoration reply-decoration--heart" aria-hidden="true">
-          ♥
-        </span>
+        <span className="reply-decoration reply-decoration--star" aria-hidden="true">✦</span>
+        <span className="reply-decoration reply-decoration--heart" aria-hidden="true">♥</span>
         <span className="reply-floating-hearts" aria-hidden="true">
           <span>♡</span><span>♥</span><span>♡</span>
         </span>
@@ -52,7 +51,11 @@ export function ReplyMessage({ onBack, onNext }: ReplyMessageProps) {
             <p>Lời nhắn của cậu đã được gửi đến mình rồi.</p>
           </div>
         ) : (
-          <ReplyForm onSent={handleSent} />
+          <ReplyForm
+            onSent={handleSent}
+            onTyping={onTyping}
+            onError={onSentError}
+          />
         )}
       </div>
 

@@ -4,9 +4,10 @@ import { siteConfig } from '../config/siteConfig'
 type ChristmasLetterProps = {
   onNext: () => void
   onStageChange?: (stage: 'opening' | 'letter') => void
+  onLetterOpen?: () => void
 }
 
-export function ChristmasLetter({ onNext, onStageChange }: ChristmasLetterProps) {
+export function ChristmasLetter({ onNext, onStageChange, onLetterOpen }: ChristmasLetterProps) {
   type LetterPhase = 'closed' | 'opening' | 'writing' | 'complete'
 
   const [phase, setPhase] = useState<LetterPhase>('closed')
@@ -49,6 +50,7 @@ export function ChristmasLetter({ onNext, onStageChange }: ChristmasLetterProps)
 
   const openLetter = () => {
     if (phase !== 'closed') return
+    onLetterOpen?.()
     if (prefersReducedMotion) {
       setRevealedChars(sourceText.length)
       setPhase('complete')

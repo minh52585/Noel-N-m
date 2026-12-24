@@ -2493,6 +2493,102 @@ button {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
+   Snow ground layer + interactive snow zone
+═══════════════════════════════════════════════════════════════════════════ */
+
+/* Toast */
+.snow-toast {
+  position: fixed;
+  z-index: 50;
+  top: clamp(14px, 4vh, 28px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: rgba(255, 250, 240, .94);
+  color: #4c302c;
+  font-size: .88rem;
+  letter-spacing: .04em;
+  box-shadow: 0 8px 24px rgba(20, 6, 10, .28);
+  backdrop-filter: blur(8px);
+  animation: snow-toast-in 400ms ease-out both, snow-toast-out 400ms ease-in 2200ms both;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Ground snow strip */
+.snow-ground {
+  position: fixed;
+  z-index: 19;          /* below snow-effect (20) */
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  background:
+    radial-gradient(ellipse 60% 100% at 20% 100%, rgba(255,255,255,.92), transparent 70%),
+    radial-gradient(ellipse 50% 100% at 70% 100%, rgba(240,248,255,.88), transparent 65%),
+    linear-gradient(to top, rgba(255,255,255,.95) 0%, rgba(235,245,255,.7) 55%, transparent 100%);
+  border-radius: 50% 50% 0 0 / 20px 20px 0 0;
+  pointer-events: none;
+  transition: height 5s cubic-bezier(.25,.46,.45,.94);
+}
+.snow-ground.is-growing { height: clamp(32px, 6vh, 60px); }
+.snow-ground.is-full    { height: clamp(44px, 8vh, 80px); }
+
+/* Snow zone indicator on the boy when in snow */
+.boy-companion.in-snow-zone .christmas-boy {
+  filter:
+    drop-shadow(0 9px 13px rgba(24, 8, 12, .35))
+    drop-shadow(0 0 14px rgba(180, 220, 255, .65));
+}
+
+/* Drag state */
+.boy-companion.is-dragging {
+  cursor: grabbing;
+  transition: none !important;
+  z-index: 35;
+}
+.boy-companion.is-dragging .christmas-boy {
+  transform: scale(1.06) rotate(2deg);
+  cursor: grabbing;
+}
+.christmas-boy { cursor: grab; }
+
+/* Build button */
+.snowman-build-btn {
+  position: fixed;
+  z-index: 36;
+  /* anchors near boy; boy is at left ~130px + its width ~130px */
+  left: clamp(130px, 20vw, 220px);
+  bottom: clamp(50px, 10vh, 90px);
+  padding: 8px 16px 8px 10px;
+  border: 1px solid rgba(255,235,200,.55);
+  border-radius: 999px;
+  cursor: pointer;
+  color: #4b1a20;
+  background: linear-gradient(135deg, #f4d78f, #c8953d);
+  font-size: .78rem;
+  letter-spacing: .04em;
+  box-shadow: 0 6px 18px rgba(55,20,14,.26);
+  animation: snow-toast-in 350ms ease-out both;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.snowman-build-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 10px 24px rgba(55,20,14,.34);
+}
+
+/* Keyframes */
+@keyframes snow-toast-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+@keyframes snow-toast-out {
+  from { opacity: 1; }
+  to   { opacity: 0; transform: translateX(-50%) translateY(-8px); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
    Snowman companion
 ═══════════════════════════════════════════════════════════════════════════ */
 

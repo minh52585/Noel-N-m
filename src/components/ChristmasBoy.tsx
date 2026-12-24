@@ -80,19 +80,31 @@ const SECRET_LINE: DialogueEntry = {
 
 const SECRET_TAP_COUNT = 5
 
+// Snow-zone: bottom 15% of viewport height
+const SNOW_ZONE_THRESHOLD = 0.85  // bottom 15 %
+
 // ─── Component ────────────────────────────────────────────────────────────────
 
 type ChristmasBoyProps = {
   page: BoyPage
   event?: BoyEvent | null
+  onEnterSnow?: () => void
+  onLeaveSnow?: () => void
 }
 
-export function ChristmasBoy({ page, event }: ChristmasBoyProps) {
+export function ChristmasBoy({ page, event, onEnterSnow, onLeaveSnow }: ChristmasBoyProps) {
   const [dialogue, setDialogue]         = useState<DialogueEntry | null>(null)
   const [typedText, setTypedText]       = useState('')
   const [isEntering, setIsEntering]     = useState(true)
   const [isReacting, setIsReacting]     = useState(false)
   const [floatingEmojis, setFloating]   = useState<FloatingEmoji[]>([])
+
+  // Drag state — null means not dragging / using CSS position vars
+  const [dragPos, setDragPos]           = useState<{ x: number; y: number } | null>(null)
+  const [inSnowZone, setInSnowZone]     = useState(false)
+  const isDraggingRef                   = useRef(false)
+  const dragStartRef                    = useRef<{ px: number; py: number; bx: number; by: number } | null>(null)
+  const wrapRef                         = useRef<HTMLDivElement | null>(null)
 
   const hideTimerRef      = useRef<number>(undefined)
   const typeTimerRef      = useRef<number>(undefined)
@@ -174,6 +186,64 @@ export function ChristmasBoy({ page, event }: ChristmasBoyProps) {
     setTypedText('')
   }, [clearTimers])
 
+  // ── drag & drop ───────────────────────────────────────────────────────────
+
+  const checkSnowZone = useCallback((y: number) => {
+    const inZone = y / window.innerHeight > SNOW_ZONE_THRESHOLD
+    setInSnowZone(prev => {
+      if (inZone !== prev) {
+        if (inZone) onEnterSnow?.()
+        else onLeaveSnow?.()
+      }
+      return inZone
+    })
+  }, [onEnterSnow, onLeaveSnow])
+
+  const onPointerDown = useCallback((e: React.PointerEvent<HTMLButtonElement>) => {
+    // Only primary button / single touch; ignore if on close button
+    if (e.button !== 0 && e.pointerType === 'mouse') return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    isDraggingRef.current = false
+
+    const rect = wrapRef.current?.getBoundingClientRect()
+    dragStartRef.current = {
+      px: e.clientX,
+      py: e.clientY,
+      bx: rect ? rect.left : e.clientX,
+      by: rect ? rect.top  : e.clientY,
+    }
+  }, [])
+
+  const onPointerMove = useCallback((e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!dragStartRef.current) return
+    const dx = e.clientX - dragStartRef.current.px
+    const dy = e.clientY - dragStartRef.current.py
+    // Activate drag only after 6px movement to protect click
+    if (!isDraggingRef.current && Math.hypot(dx, dy) < 6) return
+    isDraggingRef.current = true
+
+    const W = window.innerWidth
+    const H = window.innerHeight
+    const boyW = wrapRef.current?.offsetWidth ?? 130
+    const boyH = wrapRef.current?.offsetHeight ?? 180
+
+    // Clamp so boy stays on screen with 10px margin
+    const x = Math.max(10, Math.min(W - boyW - 10, dragStartRef.current.bx + dx))
+    const y = Math.max(10, Math.min(H - boyH - 4,  dragStartRef.current.by + dy))
+
+    setDragPos({ x, y })
+    checkSnowZone(y + boyH)
+  }, [checkSnowZone])
+
+  const onPointerUp = useCallback(() => {
+    if (!isDraggingRef.current) {
+      // Was a click — tap handler will fire via onClick
+    }
+    dragStartRef.current = null
+    isDraggingRef.current = false
+    // Keep dragPos so boy stays where dropped; don't reset to CSS vars
+  }, [])
+
   // ── tap handler ───────────────────────────────────────────────────────────
 
   const handleTap = useCallback(() => {
@@ -248,13 +318,22 @@ export function ChristmasBoy({ page, event }: ChristmasBoyProps) {
 
   return (
     <div
+      ref={wrapRef}
       className={[
         'boy-companion',
         `boy-companion--${page}`,
         isEntering  ? 'is-entering'  : '',
         isReacting  ? 'is-reacting'  : '',
         `boy-pose--${pose}`,
+        dragPos     ? 'is-dragging'  : '',
+        inSnowZone  ? 'in-snow-zone' : '',
       ].filter(Boolean).join(' ')}
+      style={dragPos ? {
+        left:       dragPos.x,
+        bottom:     'auto',
+        top:        dragPos.y,
+        transition: 'none',
+      } : undefined}
     >
       {/* ── floating emojis ── */}
       {floatingEmojis.map(e => (
@@ -272,10 +351,14 @@ export function ChristmasBoy({ page, event }: ChristmasBoyProps) {
       <button
         className="christmas-boy"
         type="button"
-        aria-label="Chạm vào bản sao nhỏ của Minh để trò chuyện"
+        aria-label="Giữ để kéo, nhấn để trò chuyện"
         aria-expanded={dialogue !== null}
         aria-controls="boy-dialogue"
-        onClick={handleTap}
+        onClick={() => { if (!isDraggingRef.current) handleTap() }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        style={{ touchAction: 'none' }}
       >
         <svg viewBox="0 0 190 210" role="img" aria-label="Nhân vật hoạt hình cậu bé Noel">
           <defs>

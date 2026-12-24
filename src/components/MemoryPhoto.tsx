@@ -14,21 +14,17 @@ export function MemoryPhoto({ photo, index, onOpen }: MemoryPhotoProps) {
       onClick={() => onOpen(photo)}
       aria-label={`Xem ảnh kỷ niệm ${index + 1}`}
     >
-      {/* Gold wire hanging from the tree branch */}
+      {/* Gold wire: from tree branch down to top of Polaroid */}
       <span className="photo-wire" aria-hidden="true">
         <span className="photo-wire-hook" />
       </span>
 
-      {/* Polaroid frame */}
-      <span className="polaroid-frame" aria-hidden="true">
-        <span className="polaroid-shine" />
+      {/* Polaroid frame wraps BOTH the image AND the caption */}
+      <span className="polaroid-frame">
+        <span className="polaroid-shine" aria-hidden="true" />
+        <img src={photo.src} alt={photo.alt} />
+        <span className="photo-caption">Memory {index + 1}</span>
       </span>
-
-      {/* Photo image */}
-      <img src={photo.src} alt={photo.alt} />
-
-      {/* Caption strip at the bottom */}
-      <span className="photo-caption">Memory {index + 1}</span>
     </button>
   )
 }

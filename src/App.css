@@ -647,28 +647,31 @@ button {
   position: absolute;
   z-index: 10;
   left: 50%;
-  top: 10px;
-  transform: translateX(-50%);
+  /* tier-top starts at top:68px. Star centre sits exactly at that point.   */
+  /* font-size 3rem ≈ 48px tall; transform centres it on the tier apex.     */
+  top: 68px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 .tree-star {
   display: block;
   color: #ffd060;
-  font-size: 3.6rem;
+  font-size: 2.9rem;
   line-height: 1;
   text-align: center;
   text-shadow:
-    0 0 12px rgba(255, 220, 90, .9),
-    0 0 30px rgba(255, 190, 50, .65),
-    0 0 55px rgba(255, 160, 30, .4);
+    0 0 10px rgba(255, 220, 90, .95),
+    0 0 24px rgba(255, 190, 50, .70),
+    0 0 46px rgba(255, 160, 30, .45);
   animation: star-glow 2.4s ease-in-out infinite;
 }
 
 .tree-star-rays {
   position: absolute;
-  inset: -18px;
+  inset: -16px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 215, 80, .38) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 215, 80, .40) 0%, transparent 68%);
   animation: star-pulse 2.4s ease-in-out infinite;
   pointer-events: none;
 }
@@ -1011,6 +1014,7 @@ button {
 .memory-photo {
   position: absolute;
   z-index: 11;
+  /* flex column: wire on top, then polaroid-frame below */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1018,7 +1022,6 @@ button {
   border: 0;
   cursor: pointer;
   background: transparent;
-  /* rotation + offset set per-photo below */
   transform:
     translateX(var(--photo-x, 0))
     translateY(var(--photo-y, 0))
@@ -1026,7 +1029,7 @@ button {
   transform-origin: 50% calc(-1 * var(--wire-length, 60px));
   transition: transform 220ms ease, filter 220ms ease;
   animation: photo-sway 4.4s ease-in-out infinite;
-  filter: drop-shadow(0 10px 16px rgba(28, 8, 14, .32));
+  filter: drop-shadow(0 8px 14px rgba(28, 8, 14, .30));
 }
 
 .memory-photo:hover,
@@ -1039,109 +1042,141 @@ button {
     rotate(var(--photo-rotation, 0deg))
     scale(1.08);
   filter:
-    drop-shadow(0 18px 28px rgba(28, 8, 14, .4))
-    drop-shadow(0 0 12px rgba(247, 217, 138, .6));
+    drop-shadow(0 16px 26px rgba(28, 8, 14, .40))
+    drop-shadow(0 0 10px rgba(247, 217, 138, .60));
   outline: none;
 }
 
-/* Gold wire from tree to frame */
+/* Gold wire */
 .photo-wire {
+  position: relative;
   display: block;
   width: 2px;
   height: var(--wire-length, 60px);
   background: linear-gradient(to bottom, #d4a840, #a07828, #d4a840);
   box-shadow: 0 0 3px rgba(210, 160, 50, .45);
   pointer-events: none;
+  flex-shrink: 0;
 }
 .photo-wire-hook {
   position: absolute;
-  top: -6px;
+  top: -5px;
   left: 50%;
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border: 2px solid #d4a840;
   border-left-color: transparent;
   border-radius: 50%;
   transform: translateX(-50%) rotate(35deg);
-  box-shadow: 0 0 5px rgba(210, 160, 50, .5);
+  box-shadow: 0 0 4px rgba(210, 160, 50, .55);
 }
 
-/* Polaroid frame */
+/* ── Polaroid frame — wraps img + caption ── */
 .polaroid-frame {
-  position: relative;
+  /* Must be a block-level container so img and caption stack inside */
   display: block;
-  padding: 7px 7px 24px;
+  position: relative;
+  /* top/side padding = 7px; bottom padding thicker to hold caption */
+  padding: 7px 7px 0 7px;
   border-radius: 2px;
   background: #fdf5e8;
   box-shadow:
     0 2px 0 #e8d8be,
     0 4px 0 #d8c8ae,
-    0 6px 12px rgba(28, 8, 14, .22);
+    0 6px 14px rgba(28, 8, 14, .24);
+  /* prevent img from leaking outside the cream frame */
+  overflow: hidden;
 }
+
 .polaroid-shine {
   position: absolute;
   inset: 0;
   border-radius: 2px;
-  background: linear-gradient(135deg, rgba(255,255,255,.24) 0%, transparent 50%);
+  background: linear-gradient(135deg, rgba(255,255,255,.26) 0%, transparent 48%);
   pointer-events: none;
+  z-index: 1;
 }
 
-/* The actual photo image */
+/* Photo sits inside the frame */
 .memory-photo img {
   display: block;
-  width: clamp(62px, 9vw, 88px);
+  /* fixed px width so the frame size is predictable on all viewports */
+  width: 80px;
   aspect-ratio: 1 / 1;
   object-fit: cover;
   border-radius: 1px;
   background: #d4c4a4;
+  position: relative;
+  z-index: 0;
 }
 
+/* Caption strip at the bottom of the Polaroid (inside .polaroid-frame) */
 .photo-caption {
   display: block;
-  padding-top: 4px;
-  color: #7a5a3a;
+  width: 80px;        /* same as img width */
+  padding: 5px 2px 6px;
+  color: #7a4a2a;
+  background: #fdf5e8;
   font-family: 'Segoe Script', 'Brush Script MT', cursive;
-  font-size: clamp(.42rem, 1vw, .6rem);
+  font-size: .56rem;
   text-align: center;
-  letter-spacing: .02em;
+  letter-spacing: .03em;
+  position: relative;
+  z-index: 0;
 }
 
-/* Per-photo positions (relative to tree-stage top-left) */
+/* ── Per-photo positions ──
+   Stage = 620px wide.  All photos fit within the visible tier widths.
+   Coordinates are for the wire anchor point (top of .memory-photo).
+   Wire hangs down, then polaroid-frame appears below.
+   ────────────────────────────────────────────────────────────────── */
+
+/* Tier-upper (268px, centred → left edge at 176px, right edge at 444px)
+   Photo 1: anchor at x≈220px from left stage edge                      */
 .memory-photo--1 {
-  --photo-rotation: -7deg;
-  --wire-length: 54px;
-  left: 27%;
-  top: 212px;
+  --photo-rotation: -6deg;
+  --wire-length: 46px;
+  left: 192px;
+  top: 165px;
   animation-delay: 0s;
 }
+
+/* Photo 2: mirror on right; right edge of frame must stay < 444px       */
 .memory-photo--2 {
   --photo-rotation: 6deg;
-  --wire-length: 54px;
-  right: 27%;
-  top: 218px;
-  animation-delay: .6s;
+  --wire-length: 46px;
+  left: 332px;
+  top: 170px;
+  animation-delay: .65s;
 }
+
+/* Tier-middle (365px → left edge 127px, right edge 493px)
+   Photo 3: anchor x≈162px                                               */
 .memory-photo--3 {
-  --photo-rotation: -4deg;
-  --wire-length: 64px;
-  left: 17%;
-  top: 348px;
+  --photo-rotation: -5deg;
+  --wire-length: 54px;
+  left: 148px;
+  top: 300px;
   animation-delay: 1.1s;
 }
+
+/* Photo 4: anchor x≈376px; frame right ≈ 376+94=470 < 493 ✓            */
 .memory-photo--4 {
-  --photo-rotation: 7deg;
-  --wire-length: 60px;
-  right: 17%;
-  top: 362px;
-  animation-delay: 1.7s;
+  --photo-rotation: 6deg;
+  --wire-length: 54px;
+  left: 368px;
+  top: 310px;
+  animation-delay: 1.75s;
 }
+
+/* Tier-lower (453px → left 83px, right 537px)
+   Photo 5: centred, anchor x = 310-47 = 263px; frame right ≈ 357 ✓    */
 .memory-photo--5 {
   --photo-rotation: 2deg;
-  --wire-length: 68px;
-  --photo-x: -50%;
-  left: 50%;
-  top: 462px;
-  animation-delay: .9s;
+  --wire-length: 60px;
+  left: 263px;
+  top: 428px;
+  animation-delay: .95s;
 }
 
 /* ── Responsive scaling ── */
@@ -1152,9 +1187,7 @@ button {
     margin-bottom: -112px;
   }
   .memory-photo img { width: 68px; }
-  .memory-photo--1 { --photo-x: -6px; }
-  .memory-photo--2 { --photo-x:  6px; }
-  .memory-photo--4 { --photo-y: -8px; }
+  .memory-photo .photo-caption { width: 68px; }
 }
 
 @media (max-width: 430px) {

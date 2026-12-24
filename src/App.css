@@ -199,8 +199,8 @@ button {
 .letter-copy {
   min-height: 104px;
   font-family: 'Dancing Script', 'Segoe Script', 'Brush Script MT', cursive;
-  font-size: clamp(.96rem, 2vw, 1.1rem);
-  line-height: 1.65;
+  font-size: clamp(1rem, 1.8vw, 1.18rem);
+  line-height: 1.72;
   white-space: pre-wrap;
 }
 
@@ -271,34 +271,41 @@ button {
   text-underline-offset: 4px;
 }
 
-/* Christmas card — folded greeting card made of two equal halves */
+/* ─── Christmas card — folded greeting card ───────────────────────────────
+   Layout model:
+     --half  = width of one panel (cover OR paper)
+     container width = 2 × --half  (the full open card)
+
+   Closed state: container shifts left by --half so only the cover (right
+   half) is centred on screen.  Open state: shift = 0, full card centred.
+   Both halves are absolutely positioned at the right half of the container
+   (left: var(--half); width: var(--half); height: 100%) so they always
+   share the exact same bounding box — identical width AND height.
+──────────────────────────────────────────────────────────────────────── */
 .card-wrap {
-  --card-w: min(660px, 92vw);
-  --card-h: clamp(470px, 66vh, 560px);
+  --half:   min(clamp(260px, 35vw, 660px), 48vw); /* ONE panel; total = 2×, stays ≤96vw */
+  --card-h: clamp(500px, 72vh, 640px);   /* height shared by both panels  */
+
   position: relative;
-  width: var(--card-w);
+  width:  calc(var(--half) * 2);
   height: var(--card-h);
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
   align-self: center;
   justify-self: center;
   flex-shrink: 0;
-  perspective: 1700px;
+  perspective: 1800px;
   transform-style: preserve-3d;
-  transform: translateX(-25%);
+  /* closed: shift left by one panel so cover sits centred */
+  transform: translateX(calc(var(--half) * -0.5));
   transition: transform 900ms cubic-bezier(.22,.72,.16,1);
 }
 
-/* Both halves live in the right slot of the shared grid, so they share the
-   exact same box: same height, same width, top and bottom edges flush. */
+/* Cover lives on the RIGHT half of the container */
 .christmas-card-cover {
-  grid-column: 2;
-  grid-row: 1;
   position: absolute;
   top: 0;
-  left: 50%;
+  left: var(--half);          /* right half starts here */
   z-index: 4;
-  width: 50%;
+  width: var(--half);
   height: 100%;
   padding: 0;
   border: 0;
@@ -321,14 +328,14 @@ button {
   box-shadow: 0 22px 52px rgba(31, 8, 13, .38);
 }
 
-/* Soft shadow of the gutter where the two halves meet */
+/* Spine — rendered at the fold line in the centre of the full open card */
 .card-spine {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 50%;
+  left: var(--half);
   z-index: 6;
-  width: clamp(22px, 7%, 42px);
+  width: clamp(18px, 2.5%, 32px);
   transform: translateX(-50%);
   pointer-events: none;
   opacity: 0;
@@ -336,9 +343,9 @@ button {
   background: linear-gradient(
     to right,
     rgba(58, 18, 24, 0) 0%,
-    rgba(58, 18, 24, .13) 34%,
-    rgba(40, 12, 17, .3) 50%,
-    rgba(58, 18, 24, .13) 66%,
+    rgba(58, 18, 24, .14) 35%,
+    rgba(40, 12, 17, .32) 50%,
+    rgba(58, 18, 24, .14) 65%,
     rgba(58, 18, 24, 0) 100%
   );
 }
@@ -350,7 +357,7 @@ button {
   bottom: 2%;
   left: 50%;
   width: 1px;
-  background: rgba(255, 246, 220, .22);
+  background: rgba(255, 246, 220, .2);
 }
 
 .card-wrap.is-open .card-spine {
@@ -358,7 +365,7 @@ button {
 }
 
 .card-cover-front {
-  padding: 36px 24px;
+  padding: 40px 28px;
   color: #f8e9c9;
   background:
     radial-gradient(circle at 15% 12%, rgba(247, 217, 138, .16), transparent 25%),
@@ -447,8 +454,10 @@ button {
   position: relative;
   z-index: 1;
   font-family: 'Dancing Script', 'Segoe Script', cursive;
-  font-size: clamp(2.2rem, 4.8vw, 3rem);
-  line-height: .92;
+  /* scale naturally with the half-panel width; cap prevents overflow */
+  font-size: clamp(2.6rem, 6vw, 3.8rem);
+  line-height: .9;
+  text-align: center;
   text-shadow: 0 5px 22px rgba(44, 7, 13, .46);
 }
 
@@ -480,23 +489,22 @@ button {
   font-weight: 400;
 }
 
+/* Paper lives on the RIGHT half — same position as the cover */
 .card-paper {
-  grid-column: 2;
-  grid-row: 1;
   position: absolute;
   top: 0;
-  left: 50%;
+  left: var(--half);
   z-index: 1;
-  width: 50%;
+  width: var(--half);
   height: 100%;
-  padding: clamp(22px, 4vh, 32px) clamp(16px, 3vw, 24px) clamp(18px, 3.5vh, 26px) clamp(22px, 4vw, 30px);
+  padding: clamp(26px, 4vh, 36px) clamp(24px, 3.5vw, 38px) clamp(20px, 3vh, 30px) clamp(28px, 4vw, 42px);
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: 4px 14px 14px 4px;
   color: var(--ink);
   background:
-    linear-gradient(to right, rgba(74, 24, 29, .18), rgba(74, 24, 29, 0) 9%),
-    linear-gradient(to left, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 5%),
+    linear-gradient(to right, rgba(74, 24, 29, .18), rgba(74, 24, 29, 0) 10%),
+    linear-gradient(to left,  rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 5%),
     linear-gradient(rgba(117, 73, 50, .055) 1px, transparent 1px) 0 0 / 100% 30px,
     linear-gradient(135deg, #fffaf1, #eadac2);
   box-shadow:
@@ -520,10 +528,10 @@ button {
 }
 
 .card-paper h2 {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
   color: #6f2631;
   font-family: 'Dancing Script', 'Segoe Script', 'Brush Script MT', cursive;
-  font-size: clamp(1.5rem, 4vw, 2.1rem);
+  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
   font-weight: 400;
 }
 
@@ -531,13 +539,14 @@ button {
   max-width: 100%;
 }
 
+
 .card-wrap.is-open {
   transform: translateX(0);
 }
 
 .card-wrap.is-open .christmas-card-cover {
   z-index: 2;
-  transform: rotateY(-176deg);
+  transform: rotateY(-178deg);
 }
 
 .card-wrap.is-writing .card-paper {
@@ -2484,12 +2493,13 @@ button {
   }
 
   .card-wrap {
-    --card-w: min(560px, calc(100vw - 24px));
-    --card-h: clamp(430px, 62vh, 520px);
+    /* On narrow screens shrink each panel; card stays proportional */
+    --half:   clamp(180px, 42vw, 280px);
+    --card-h: clamp(420px, 65vh, 540px);
   }
 
   .card-cover-title {
-    font-size: clamp(2rem, 7.5vw, 2.6rem);
+    font-size: clamp(2rem, 7.5vw, 2.8rem);
   }
 
   .card-cover-kicker {
@@ -2510,12 +2520,12 @@ button {
   }
 
   .card-paper h2 {
-    font-size: clamp(1.35rem, 5.5vw, 1.7rem);
+    font-size: clamp(1.4rem, 5.5vw, 1.8rem);
   }
 
   .letter-copy {
-    font-size: .9rem;
-    line-height: 1.6;
+    font-size: clamp(.9rem, 3.2vw, 1rem);
+    line-height: 1.65;
   }
 
   .card-paper .primary-button {
@@ -2666,8 +2676,8 @@ button {
   }
 
   .card-wrap {
-    --card-w: calc(100vw - 28px);
-    --card-h: clamp(420px, 56vh, 500px);
+    --half:   clamp(160px, 44vw, 240px);
+    --card-h: clamp(400px, 58vh, 500px);
   }
 
   .letter-copy {

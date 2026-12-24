@@ -660,6 +660,7 @@ button {
   font-size: 2.9rem;
   line-height: 1;
   text-align: center;
+  /* position is fixed — only the glow animates, never transform */
   text-shadow:
     0 0 10px rgba(255, 220, 90, .95),
     0 0 24px rgba(255, 190, 50, .70),
@@ -2696,7 +2697,14 @@ button {
 }
 
 @keyframes star-glow {
-  50% { filter: brightness(1.25); transform: translateX(-50%) scale(1.08) rotate(5deg); }
+  0%, 100% { text-shadow:
+    0 0 10px rgba(255, 220, 90, .95),
+    0 0 24px rgba(255, 190, 50, .70),
+    0 0 46px rgba(255, 160, 30, .45); }
+  50% { text-shadow:
+    0 0 14px rgba(255, 230, 100, 1),
+    0 0 32px rgba(255, 200, 60, .85),
+    0 0 62px rgba(255, 170, 40, .60); }
 }
 
 @keyframes light-twinkle {

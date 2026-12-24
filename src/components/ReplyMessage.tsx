@@ -25,10 +25,10 @@ export function ReplyMessage({ onBack, onNext }: ReplyMessageProps) {
       <div className="page-kicker">A little Christmas reply</div>
       <h1 id="reply-title">A Little Message For Me?</h1>
       <p className="reply-intro">
-        Anh đã viết cho em rất nhiều điều. Giờ đến lượt anh được nghe em nhé...
+        Tớ đã viết cho cậu rất nhiều điều. Giờ đến lượt tớ được nghe cậu nhé...
       </p>
       <p className="reply-subintro">
-        Đừng ngại viết nhé, anh muốn biết những điều em đang nghĩ.
+        Đừng ngại viết nhé, tớ muốn biết những điều cậu đang nghĩ.
       </p>
 
       <div className={`reply-card ${isSent ? 'is-sent' : ''}`}>

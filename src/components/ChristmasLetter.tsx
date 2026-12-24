@@ -74,32 +74,39 @@ export function ChristmasLetter({ onNext, onStageChange }: ChristmasLetterProps)
     <section className="page page--letter" aria-labelledby="letter-title">
       <h1 id="letter-title">Đôi lời đầu tiên</h1>
       <p className="letter-intro">
-        Một lá thư nhỏ dành riêng cho em<span aria-hidden="true">...</span>
+        Một lá thư nhỏ dành riêng cho cậu<span aria-hidden="true">...</span>
       </p>
 
       <div
-        className={`envelope-wrap ${isOpen ? 'is-open' : ''} ${
+        className={`card-wrap ${isOpen ? 'is-open' : ''} ${
           isWriting ? 'is-writing' : ''
         } ${phase === 'complete' ? 'is-complete' : ''}`}
       >
+        <div className="card-spine" aria-hidden="true" />
         <button
-          className="envelope"
+          className="christmas-card-cover"
           type="button"
           aria-expanded={isOpen}
-          aria-label={isOpen ? 'Phong thư đã mở' : 'Mở phong thư Giáng Sinh'}
+          aria-label={isOpen ? 'Thiệp đã mở' : 'Mở thiệp Giáng Sinh'}
           onClick={openLetter}
           disabled={isOpen}
         >
-          <span className="envelope-shadow" />
-          <span className="envelope-back" />
-          <span className="envelope-flap" />
-          <span className="envelope-front" />
-          <span className="wax-seal" aria-hidden="true">
-            <span>♥</span>
+          <span className="card-cover-front">
+            <span className="card-border" aria-hidden="true" />
+            <span className="card-sprig" aria-hidden="true">✦</span>
+            <span className="card-cover-kicker">A Christmas Wish</span>
+            <span className="card-cover-title">Merry<br />Christmas</span>
+            <span className="card-cover-stars" aria-hidden="true">★ · ❄ · ★</span>
+            <span className="card-ribbon" aria-hidden="true">
+              <i /> <b>♥</b> <i />
+            </span>
+          </span>
+          <span className="card-cover-back" aria-hidden="true">
+            <span>✦</span>
           </span>
         </button>
 
-        <div className="letter-paper">
+        <div className="card-paper">
           <span className="letter-star">✦</span>
           <p className="letter-date">Christmas</p>
           <h2>Dear Nấm,</h2>
@@ -129,7 +136,7 @@ export function ChristmasLetter({ onNext, onStageChange }: ChristmasLetterProps)
 
       {phase === 'closed' && (
         <p className="click-hint">
-          <span aria-hidden="true">✦</span> Chạm để mở thư ♡
+          <span aria-hidden="true">✦</span> Chạm để mở thiệp ♡
         </p>
       )}
       {(phase === 'opening' || phase === 'writing') && (

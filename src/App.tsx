@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react'
-import { ChristmasCat } from './components/ChristmasCat'
+import { useCallback, useRef, useState } from 'react'
+import { ChristmasBoy } from './components/ChristmasBoy'
 import { ChristmasLetter } from './components/ChristmasLetter'
 import { ChristmasTree } from './components/ChristmasTree'
 import { MusicPlayer } from './components/MusicPlayer'
@@ -13,50 +13,100 @@ type Page = 'letter' | 'tree' | 'reply' | 'thanks'
 function App() {
   const [page, setPage] = useState<Page>('letter')
   const [letterStage, setLetterStage] = useState<'opening' | 'letter'>('opening')
+  const [outgoingSnapshot, setOutgoingSnapshot] = useState<string | null>(null)
+  const [isTransitioning, setIsTransitioning] = useState(false)
+  const turnInProgressRef = useRef(false)
+  const mainRef = useRef<HTMLElement | null>(null)
 
   const handleLetterStageChange = useCallback(
     (stage: 'opening' | 'letter') => setLetterStage(stage),
     [],
   )
 
-  const navigateTo = (nextPage: Page) => {
-    if (nextPage === 'letter') setLetterStage('opening')
+  const navigateTo = useCallback((nextPage: Page) => {
+    if (turnInProgressRef.current) return
+    turnInProgressRef.current = true
+
+    const currentPage = mainRef.current
+    if (currentPage) {
+      const clone = currentPage.cloneNode(true) as HTMLElement
+      clone.querySelectorAll('[id]').forEach((element) => {
+        element.removeAttribute('id')
+      })
+      setOutgoingSnapshot(clone.innerHTML)
+    } else {
+      setOutgoingSnapshot(null)
+    }
+
+    setIsTransitioning(true)
     setPage(nextPage)
+    if (nextPage === 'letter') setLetterStage('opening')
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [])
+
+  const completeTransition = useCallback(() => {
+    setOutgoingSnapshot(null)
+    setIsTransitioning(false)
+    turnInProgressRef.current = false
+  }, [])
+
+  const renderPage = (pageToRender: Page) => {
+    switch (pageToRender) {
+      case 'letter':
+        return (
+          <ChristmasLetter
+            onNext={() => navigateTo('tree')}
+            onStageChange={handleLetterStageChange}
+          />
+        )
+      case 'tree':
+        return (
+          <ChristmasTree
+            onBack={() => navigateTo('letter')}
+            onNext={() => navigateTo('reply')}
+          />
+        )
+      case 'reply':
+        return (
+          <ReplyMessage
+            onBack={() => navigateTo('tree')}
+            onNext={() => navigateTo('thanks')}
+          />
+        )
+      case 'thanks':
+        return (
+          <ThankYouPage
+            onBack={() => navigateTo('reply')}
+            onRestart={() => navigateTo('letter')}
+          />
+        )
+    }
   }
 
   return (
     <div className="christmas-app">
       <div className="ambient-glow" aria-hidden="true" />
       <SnowEffect />
-      <main key={page} className="page-transition">
-        {page === 'letter' && (
-          <ChristmasLetter
-            onNext={() => navigateTo('tree')}
-            onStageChange={handleLetterStageChange}
-          />
-        )}
-        {page === 'tree' && (
-          <ChristmasTree
-            onBack={() => navigateTo('letter')}
-            onNext={() => navigateTo('reply')}
-          />
-        )}
-        {page === 'reply' && (
-          <ReplyMessage
-            onBack={() => navigateTo('tree')}
-            onNext={() => navigateTo('thanks')}
-          />
-        )}
-        {page === 'thanks' && (
-          <ThankYouPage
-            onBack={() => navigateTo('reply')}
-            onRestart={() => navigateTo('letter')}
-          />
-        )}
+      <main key={page} ref={mainRef} className="page-transition">
+        {renderPage(page)}
       </main>
-      <ChristmasCat
-        key={`cat-${page === 'letter' ? letterStage : page}`}
+      {isTransitioning && outgoingSnapshot && (
+        <div
+          className="page-outgoing"
+          aria-hidden="true"
+          onAnimationEnd={(event) => {
+            if (
+              event.target === event.currentTarget &&
+              event.animationName === 'page-fade-out'
+            ) {
+              completeTransition()
+            }
+          }}
+        >
+          <div dangerouslySetInnerHTML={{ __html: outgoingSnapshot }} />
+        </div>
+      )}
+      <ChristmasBoy
         page={
           page === 'letter'
             ? letterStage
